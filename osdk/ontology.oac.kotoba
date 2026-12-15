@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-0116
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.fibrecropgrowingops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-0116")
+  (:iri-base "https://itonami.cloud/ns/fibre-crop-growing-ops#")
+
+  (class :fibre-crop-growing-ops/FieldPlot
+    (:extends [:kotoba/Resource])
+    (:implements [:fibre-crop-growing-ops/DomainGovernedArtifact])
+    (:primary-key :fibre-crop-growing-ops/entityId)
+    (:required [:fibre-crop-growing-ops/entityId :fibre-crop-growing-ops/plotCode :fibre-crop-growing-ops/areaHectares :fibre-crop-growing-ops/soilType :fibre-crop-growing-ops/registeredAt :fibre-crop-growing-ops/isActive])
+    (:invariant "An advisory proposal must reference exactly one CropSeason and propose at most one FieldOperation per invocation.")
+    (:meaning "Advisory actor that proposes field operations based on crop-season state and historical yield data."))
+
+  (class :fibre-crop-growing-ops/CropSeason
+    (:extends [:kotoba/Resource])
+    (:implements [:fibre-crop-growing-ops/DomainGovernedArtifact])
+    (:primary-key :fibre-crop-growing-ops/entityId)
+    (:required [:fibre-crop-growing-ops/entityId :fibre-crop-growing-ops/seasonCode :fibre-crop-growing-ops/cropType :fibre-crop-growing-ops/plantingDate :fibre-crop-growing-ops/harvestDate :fibre-crop-growing-ops/expectedYieldTonnes :fibre-crop-growing-ops/status])
+    (:invariant "Every FieldOperation must pass through the governor before execution; no operation may be scheduled without a corresponding GovernorAuditEnt")
+    (:meaning "Governor actor that gates field operations through approve/escalate/hold decisions based on cost thresholds and closed-op allowlists."))
+
+  (class :fibre-crop-growing-ops/YieldRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:fibre-crop-growing-ops/DomainGovernedArtifact])
+    (:primary-key :fibre-crop-growing-ops/entityId)
+    (:required [:fibre-crop-growing-ops/entityId :fibre-crop-growing-ops/measuredTonnes :fibre-crop-growing-ops/qualityGrade :fibre-crop-growing-ops/moisturePercent :fibre-crop-growing-ops/measuredAt :fibre-crop-growing-ops/isVerified])
+    (:invariant "A FieldOperation may only transition to 'commit' if the GovernorAuditEntry decision is 'approve' and the phase is 'phase-gate'.")
+    (:meaning "Pipeline phase-gate that transitions operations through advise -> govern -> phase-gate -> commit | escalate | hold."))
+
+  (class :fibre-crop-growing-ops/FieldOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:fibre-crop-growing-ops/DomainGovernedArtifact])
+    (:primary-key :fibre-crop-growing-ops/entityId)
+    (:required [:fibre-crop-growing-ops/entityId :fibre-crop-growing-ops/operationCode :fibre-crop-growing-ops/operationType :fibre-crop-growing-ops/scheduledDate :fibre-crop-growing-ops/executedDate :fibre-crop-growing-ops/governorDecision :fibre-crop-growing-ops/costEstimateUsd])
+    (:invariant "A YieldRecord cannot be marked isVerified=true unless its measuredTonnes is within 20% of the CropSeason expectedYieldTonnes.")
+    (:meaning "Verification actor that validates logged yield measurements against expected ranges and quality standards."))
+
+  (class :fibre-crop-growing-ops/SupplyProcurement
+    (:extends [:kotoba/Resource])
+    (:implements [:fibre-crop-growing-ops/DomainGovernedArtifact])
+    (:primary-key :fibre-crop-growing-ops/entityId)
+    (:required [:fibre-crop-growing-ops/entityId :fibre-crop-growing-ops/poNumber :fibre-crop-growing-ops/itemDescription :fibre-crop-growing-ops/quantity :fibre-crop-growing-ops/unitCostUsd :fibre-crop-growing-ops/procuredAt :fibre-crop-growing-ops/isFulfillable])
+    (:invariant "A SupplyProcurement with unitCostUsd exceeding the registered threshold must be escalated before isFulfillable can be set to true.")
+    (:meaning "Registry function that validates supply procurement against cost thresholds before allowing fulfillment."))
+
+  (class :fibre-crop-growing-ops/GovernorAuditEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:fibre-crop-growing-ops/DomainGovernedArtifact])
+    (:primary-key :fibre-crop-growing-ops/entityId)
+    (:required [:fibre-crop-growing-ops/entityId :fibre-crop-growing-ops/actorId :fibre-crop-growing-ops/phase :fibre-crop-growing-ops/decision :fibre-crop-growing-ops/rationale :fibre-crop-growing-ops/recordedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit ledger entry recording a governor decision or phase-gate transition in the fibre-ops pipeline."))
+
+  (relation :fibre-crop-growing-ops/fieldPlotHasCropSeason
+    (:from :fibre-crop-growing-ops/FieldPlot)
+    (:to :fibre-crop-growing-ops/CropSeason)
+    (:foreign-key :fibre-crop-growing-ops/entityId))
+
+  (relation :fibre-crop-growing-ops/cropSeasonHasYieldRecord
+    (:from :fibre-crop-growing-ops/CropSeason)
+    (:to :fibre-crop-growing-ops/YieldRecord)
+    (:foreign-key :fibre-crop-growing-ops/entityId))
+
+  (relation :fibre-crop-growing-ops/cropSeasonHasFieldOperation
+    (:from :fibre-crop-growing-ops/CropSeason)
+    (:to :fibre-crop-growing-ops/FieldOperation)
+    (:foreign-key :fibre-crop-growing-ops/entityId))
+
+  (relation :fibre-crop-growing-ops/fieldOperationRequiresProcurement
+    (:from :fibre-crop-growing-ops/FieldOperation)
+    (:to :fibre-crop-growing-ops/SupplyProcurement)
+    (:foreign-key :fibre-crop-growing-ops/entityId))
+
+  (relation :fibre-crop-growing-ops/governorAuditEntryForFieldOperation
+    (:from :fibre-crop-growing-ops/GovernorAuditEntry)
+    (:to :fibre-crop-growing-ops/FieldOperation)
+    (:foreign-key :fibre-crop-growing-ops/entityId))
+
+  (action :fibre-crop-growing-ops/register-field-plot
+    (:target :fibre-crop-growing-ops/FieldPlot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new agricultural field plot into the ontology with area, soil type, and activation status."))
+
+  (action :fibre-crop-growing-ops/initiate-crop-season
+    (:target :fibre-crop-growing-ops/CropSeason)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new crop season record linking a crop type to field plots with planting and harvest dates."))
+
+  (action :fibre-crop-growing-ops/log-yield-measurement
+    (:target :fibre-crop-growing-ops/YieldRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records an actual yield measurement including tonnage, quality grade, and moisture content for a crop season."))
+
+  (action :fibre-crop-growing-ops/schedule-field-operation
+    (:target :fibre-crop-growing-ops/FieldOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Schedules a field operation (planting, defoliation, retting, or harvest) against a crop season with cost estimate."))
+
+  (action :fibre-crop-growing-ops/approve-governor-decision
+    (:target :fibre-crop-growing-ops/GovernorAuditEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a governor approval decision in the audit ledger for a field operation, capturing rationale and timestamp."))
+
+  (action :fibre-crop-growing-ops/fulfill-supply-procurement
+    (:target :fibre-crop-growing-ops/SupplyProcurement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a supply procurement record as fulfilled, confirming delivery of procured inputs."))
+
+)
