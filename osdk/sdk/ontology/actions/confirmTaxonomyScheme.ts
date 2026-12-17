@@ -8,9 +8,27 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace fulfillSupplyProcurement {
+export namespace confirmTaxonomyScheme {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalParentScheme: {
+      displayName: 'CanonicalParentScheme';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    codebookDigest: {
+      displayName: 'CodebookDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +40,6 @@ export namespace fulfillSupplyProcurement {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,41 +53,35 @@ export namespace fulfillSupplyProcurement {
       nullable: false;
       type: 'string';
     };
-    isFulfillable: {
-      displayName: 'IsFulfillable';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    itemDescription: {
-      displayName: 'ItemDescription';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revisionLabel: {
+      displayName: 'RevisionLabel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeCode: {
+      displayName: 'SchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    poNumber: {
-      displayName: 'PoNumber';
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    procuredAt: {
-      displayName: 'ProcuredAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    quantity: {
-      displayName: 'Quantity';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    unitCostUsd: {
-      displayName: 'UnitCostUsd';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +98,32 @@ export namespace fulfillSupplyProcurement {
   };
 
   /**
-   * Marks a supply procurement record as fulfilled, confirming delivery of procured inputs.
+   * Confirm ISIC-0116 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
    */
   export interface Params {
+    readonly canonicalParentScheme: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly codebookDigest: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFulfillable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly itemDescription: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly poNumber: ActionParam.PrimitiveType<'string'>;
+    readonly revisionLabel?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly procuredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly schemeCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly quantity: ActionParam.PrimitiveType<'integer'>;
-
-    readonly unitCostUsd?: ActionParam.PrimitiveType<'double'> | null;
+    readonly schemeEntryId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +133,70 @@ export namespace fulfillSupplyProcurement {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a supply procurement record as fulfilled, confirming delivery of procured inputs.
+     * Confirm ISIC-0116 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: fulfillSupplyProcurement.Params,
+      args: confirmTaxonomyScheme.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<fulfillSupplyProcurement.Params>,
+      args: ReadonlyArray<confirmTaxonomyScheme.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Marks a supply procurement record as fulfilled, confirming delivery of procured inputs.
+ * Confirm ISIC-0116 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} canonicalParentScheme
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} codebookDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isFulfillable]
- * @param {ActionParam.PrimitiveType<"string">} itemDescription
- * @param {ActionParam.PrimitiveType<"string">} poNumber
- * @param {ActionParam.PrimitiveType<"timestamp">} [procuredAt]
- * @param {ActionParam.PrimitiveType<"integer">} quantity
- * @param {ActionParam.PrimitiveType<"double">} [unitCostUsd]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revisionLabel]
+ * @param {ActionParam.PrimitiveType<"string">} schemeCode
+ * @param {ActionParam.PrimitiveType<"string">} schemeEntryId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface fulfillSupplyProcurement extends ActionDefinition<fulfillSupplyProcurement.Signatures> {
+export interface confirmTaxonomyScheme extends ActionDefinition<confirmTaxonomyScheme.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'fulfillSupplyProcurement';
-    description: 'Marks a supply procurement record as fulfilled, confirming delivery of procured inputs.';
-    displayName: 'Fulfill Supply Procurement';
+    apiName: 'confirmTaxonomyScheme';
+    description: 'Confirm ISIC-0116 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.';
+    displayName: 'Confirm Taxonomy Scheme';
     modifiedEntities: {
-      SupplyProcurement: {
+      Isic0116SchemeEntry: {
         created: true;
         modified: false;
       };
     };
-    parameters: fulfillSupplyProcurement.ParamsDefinition;
-    rid: 'ri.action.fulfill-supply-procurement';
+    parameters: confirmTaxonomyScheme.ParamsDefinition;
+    rid: 'ri.action.confirm-taxonomy-scheme';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'fulfill-supply-procurement';
+    unsanitizedApiName: 'confirm-taxonomy-scheme';
 
-    signatures: fulfillSupplyProcurement.Signatures;
+    signatures: confirmTaxonomyScheme.Signatures;
   };
-  apiName: 'fulfillSupplyProcurement';
+  apiName: 'confirmTaxonomyScheme';
   type: 'action';
-  unsanitizedApiName: 'fulfill-supply-procurement';
+  unsanitizedApiName: 'confirm-taxonomy-scheme';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const fulfillSupplyProcurement: fulfillSupplyProcurement = {
-  apiName: 'fulfillSupplyProcurement',
+export const confirmTaxonomyScheme: confirmTaxonomyScheme = {
+  apiName: 'confirmTaxonomyScheme',
   type: 'action',
-  unsanitizedApiName: 'fulfill-supply-procurement',
+  unsanitizedApiName: 'confirm-taxonomy-scheme',
   osdkMetadata: $osdkMetadata,
 };
